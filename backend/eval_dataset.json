@@ -1,196 +1,168 @@
 [
   {
     "id": "k8s_guide_01",
-    "source_file": "k8s-troubleshooting-complete-guide.pdf",
+    "source_file": "Kubernetes-Troubleshooting_The-Complete-Guide.pdf",
     "category": "kubernetes_pods",
     "question": "What are the primary root causes when a Kubernetes Pod remains stuck in the Pending state?",
     "ground_truth": "A Pod stays in the Pending state when the kube-scheduler cannot assign it to any node. Common causes include insufficient CPU or memory resources across cluster nodes, unsatisfied nodeSelector or node affinity/anti-affinity constraints, node taints without matching tolerations on the Pod, or an unbound PersistentVolumeClaim (PVC)."
   },
   {
     "id": "k8s_guide_02",
-    "source_file": "k8s-troubleshooting-complete-guide.pdf",
+    "source_file": "Kubernetes-Troubleshooting_The-Complete-Guide.pdf",
     "category": "kubernetes_pods",
     "question": "How do you troubleshoot an ImagePullBackOff or ErrImagePull error in Kubernetes?",
     "ground_truth": "Run kubectl describe pod <pod-name> and inspect the Events section to verify the exact image name, tag, and registry failure message. Common fixes include correcting typos in the image name or tag, configuring a valid imagePullSecret for private registries, resolving node DNS or firewall access to the registry, or handling registry pull rate limits."
   },
   {
     "id": "k8s_guide_03",
-    "source_file": "k8s-troubleshooting-complete-guide.pdf",
+    "source_file": "Kubernetes-Troubleshooting_The-Complete-Guide.pdf",
     "category": "kubernetes_pods",
     "question": "What does Exit Code 137 (OOMKilled) on a Kubernetes container indicate, and how should it be resolved?",
     "ground_truth": "Exit Code 137 with reason OOMKilled indicates that the container exceeded its configured memory limit (resources.limits.memory) and was terminated with SIGKILL by the Linux kernel Out-Of-Memory killer. Resolve it by inspecting memory usage metrics, increasing the container's memory limit in the Pod spec, or fixing application memory leaks."
   },
   {
     "id": "k8s_guide_04",
-    "source_file": "k8s-troubleshooting-complete-guide.pdf",
+    "source_file": "Kubernetes-Troubleshooting_The-Complete-Guide.pdf",
     "category": "kubernetes_pods",
     "question": "Which kubectl command retrieves stdout/stderr output from a container instance that already crashed inside a CrashLoopBackOff Pod?",
     "ground_truth": "Use kubectl logs <pod-name> --previous (or -p), adding -c <container-name> for multi-container Pods, to inspect the logs emitted by the previous terminated container instance before Kubernetes restarted it."
   },
   {
     "id": "k8s_guide_05",
-    "source_file": "k8s-troubleshooting-complete-guide.pdf",
+    "source_file": "Kubernetes-Troubleshooting_The-Complete-Guide.pdf",
     "category": "kubernetes_config",
     "question": "What causes a Pod to fail with CreateContainerConfigError?",
     "ground_truth": "CreateContainerConfigError occurs before the container starts when Kubernetes cannot construct the container configuration—most commonly because a ConfigMap or Secret referenced via envFrom, valueFrom, or a volume mount does not exist in the Pod's namespace or is missing a referenced key."
   },
   {
     "id": "k8s_visual_06",
-    "source_file": "k8s-visual-troubleshooting-deployments.pdf",
+    "source_file": "A-visual-guide-on-troubleshooting-Kubernetes.pdf",
     "category": "kubernetes_deployments",
     "question": "In Kubernetes deployment troubleshooting, if kubectl get pods shows no Pods created for a Deployment, where should you inspect next?",
     "ground_truth": "Inspect the Deployment and its underlying ReplicaSet using kubectl describe deployment <name> and kubectl describe rs <name>. Common blockers at this stage include invalid manifest specifications, admission controller or webhook rejections, or exceeding namespace ResourceQuota limits."
   },
   {
     "id": "k8s_visual_07",
-    "source_file": "k8s-visual-troubleshooting-deployments.pdf",
+    "source_file": "A-visual-guide-on-troubleshooting-Kubernetes.pdf",
     "category": "kubernetes_probes",
     "question": "How does a failing readinessProbe differ from a failing livenessProbe when a Pod is in the Running state?",
     "ground_truth": "When a readinessProbe fails, the Pod remains Running (with 0/1 Ready) without restarting, and Kubernetes removes the Pod's IP address from the Service's Endpoints list so it receives no traffic. When a livenessProbe fails, the kubelet kills and restarts the container."
   },
   {
     "id": "k8s_visual_08",
-    "source_file": "k8s-visual-troubleshooting-deployments.pdf",
+    "source_file": "A-visual-guide-on-troubleshooting-Kubernetes.pdf",
     "category": "kubernetes_networking",
     "question": "A Pod is Running and Ready, but traffic sent to its Kubernetes Service fails. What should you check with kubectl get endpoints?",
     "ground_truth": "Run kubectl get endpoints <service-name> to verify that Pod IP addresses are registered. If endpoints are empty (<none>), verify that the Service's spec.selector labels match the Pod template's metadata.labels, and confirm that the Service targetPort matches the port the application actually listens on (bound to 0.0.0.0 rather than 127.0.0.1)."
   },
   {
     "id": "k8s_visual_09",
-    "source_file": "k8s-visual-troubleshooting-deployments.pdf",
+    "source_file": "A-visual-guide-on-troubleshooting-Kubernetes.pdf",
     "category": "kubernetes_networking",
     "question": "What are the key items to verify when debugging a Kubernetes Ingress that returns 404 or 502 errors?",
     "ground_truth": "Check kubectl describe ingress <ingress-name> and the Ingress controller logs to verify that the Ingress class matches the running controller, host and path routing rules match the incoming request URL, the backend Service name and port exist and have healthy endpoints, and any referenced TLS Secrets exist in the same namespace."
   },
   {
     "id": "k8s_visual_10",
-    "source_file": "k8s-visual-troubleshooting-deployments.pdf",
+    "source_file": "A-visual-guide-on-troubleshooting-Kubernetes.pdf",
     "category": "kubernetes_pods",
     "question": "In what sequence does the visual Kubernetes deployment troubleshooting workflow isolate issues from top to bottom?",
     "ground_truth": "The workflow isolates issues in three layers: first verify that Pods exist and reach the Running and Ready state (debugging Deployment/ReplicaSet, scheduling, image pulls, and container runtime/probes); second verify Service routing and Endpoints label/port alignment; and third verify Ingress controller routing rules and TLS configuration."
   },
   {
-    "id": "k8s_cluster_11",
-    "source_file": "k8s-debug-cluster.md",
-    "category": "kubernetes_cluster",
-    "question": "Which node conditions are reported under kubectl describe node when diagnosing an unhealthy or NotReady cluster node?",
-    "ground_truth": "kubectl describe node reports key Conditions including Ready, MemoryPressure, DiskPressure, PIDPressure, and NetworkUnavailable, along with Allocatable versus Capacity resources and recent node-level events."
-  },
-  {
-    "id": "k8s_cluster_12",
-    "source_file": "k8s-debug-cluster.md",
-    "category": "kubernetes_cluster",
-    "question": "What are the most common root causes of a Kubernetes cluster or worker node failure?",
-    "ground_truth": "Common causes include underlying VM or physical machine shutdown/crash, network partitions between nodes and the control plane, kubelet service crashes or expired node certificates, CNI network plugin failures, disk/memory exhaustion, or control plane / etcd storage and quorum issues."
-  },
-  {
-    "id": "k8s_cluster_13",
-    "source_file": "k8s-debug-cluster.md",
-    "category": "kubernetes_cluster",
-    "question": "How do you inspect cluster-wide events and node-level kubelet logs when debugging a cluster issue?",
-    "ground_truth": "Run kubectl get events -A (or kubectl events) to inspect cluster-wide warnings across namespaces, and SSH into the affected node to inspect the kubelet daemon status and logs using systemctl status kubelet and journalctl -u kubelet."
-  },
-  {
-    "id": "k8s_cluster_14",
-    "source_file": "k8s-debug-cluster.md",
-    "category": "kubernetes_cluster",
-    "question": "In a kubeadm-bootstrapped cluster, where are static pod manifests for control plane components located on control plane nodes?",
-    "ground_truth": "Control plane static pod manifests for kube-apiserver, kube-scheduler, kube-controller-manager, and etcd are stored in /etc/kubernetes/manifests/ on control plane nodes and are managed directly by the kubelet."
-  },
-  {
     "id": "fastapi_contrib_15",
-    "source_file": "fastapi-contrib-docs.pdf",
+    "source_file": "fastapi-contrib-readthedocs-io-en-latest.pdf",
     "category": "fastapi_architecture",
     "question": "How do you register standardized JSON exception handlers across a FastAPI application using fastapi-contrib?",
     "ground_truth": "Call setup_exception_handlers(app) from fastapi_contrib.exception_handlers during application initialization. It registers handlers for HTTPException, RequestValidationError, and BaseAPIException subclasses to return consistent JSON error payloads containing error_code, message, and field details."
   },
   {
     "id": "fastapi_contrib_16",
-    "source_file": "fastapi-contrib-docs.pdf",
+    "source_file": "fastapi-contrib-readthedocs-io-en-latest.pdf",
     "category": "fastapi_architecture",
     "question": "How does the Pagination dependency in fastapi-contrib structure paginated responses and query parameters?",
     "ground_truth": "fastapi_contrib.pagination.Pagination accepts limit and offset query parameters as a FastAPI dependency and formats responses into a standardized envelope containing count, next, previous, and result fields."
   },
   {
     "id": "fastapi_contrib_17",
-    "source_file": "fastapi-contrib-docs.pdf",
+    "source_file": "fastapi-contrib-readthedocs-io-en-latest.pdf",
     "category": "fastapi_security",
     "question": "How are class-based route permissions enforced in fastapi-contrib?",
     "ground_truth": "Define subclasses of BasePermission implementing has_required_permissions(self, request) and pass them into routes via dependencies=[Depends(PermissionsDependency([CustomPermission]))] from fastapi_contrib.permissions."
   },
   {
     "id": "fastapi_contrib_18",
-    "source_file": "fastapi-contrib-docs.pdf",
+    "source_file": "fastapi-contrib-readthedocs-io-en-latest.pdf",
     "category": "fastapi_observability",
     "question": "How does OpenTracingMiddleware in fastapi-contrib propagate distributed trace context during HTTP requests?",
     "ground_truth": "OpenTracingMiddleware extracts incoming span headers from the HTTP request, starts an active OpenTracing span for the request lifecycle, attaches it to request.state.span so downstream handlers can create child spans, and closes the span when the response completes."
   },
   {
     "id": "fastapi_contrib_19",
-    "source_file": "fastapi-contrib-docs.pdf",
+    "source_file": "fastapi-contrib-readthedocs-io-en-latest.pdf",
     "category": "fastapi_architecture",
     "question": "What is the purpose of StateMiddleware in fastapi_contrib.common.middlewares?",
     "ground_truth": "StateMiddleware initializes and attaches request-scoped state attributes (such as correlation/request IDs or shared context) onto request.state early in the ASGI middleware stack so downstream middlewares, permissions, and route handlers can safely access them."
   },
   {
     "id": "docker_20",
-    "source_file": "docker-up-and-running.pdf",
+    "source_file": "OReilly.Docker.Up.and.Running.2015.6.pdf",
     "category": "docker_internals",
     "question": "Which two core Linux kernel features provide process isolation and resource limits for Docker containers?",
     "ground_truth": "Linux namespaces (such as pid, net, mnt, ipc, uts, and user) isolate what a container can see and access, while cgroups (control groups) meter and limit the hardware resources—such as CPU, memory, and block I/O—that a container can consume."
   },
   {
     "id": "docker_21",
-    "source_file": "docker-up-and-running.pdf",
+    "source_file": "OReilly.Docker.Up.and.Running.2015.6.pdf",
     "category": "docker_storage",
     "question": "How does Docker's union filesystem (Copy-on-Write) layer model separate images from running containers?",
     "ground_truth": "A Docker image consists of stacked, immutable read-only filesystem layers created by Dockerfile instructions. When a container starts, Docker mounts a thin, ephemeral read-write layer on top of those read-only image layers using Copy-on-Write (CoW) so file modifications happen only in the container's writable layer without altering the underlying image."
   },
   {
     "id": "docker_22",
-    "source_file": "docker-up-and-running.pdf",
+    "source_file": "OReilly.Docker.Up.and.Running.2015.6.pdf",
     "category": "docker_networking",
     "question": "What is the difference between the EXPOSE instruction in a Dockerfile and the -p (--publish) flag in docker run?",
     "ground_truth": "EXPOSE documents which container ports the application listens on and makes them accessible to linked containers on the internal Docker network, whereas -p (or --publish) explicitly maps a host port to the container port via iptables/NAT so external traffic reaching the host can reach the container."
   },
   {
     "id": "docker_23",
-    "source_file": "docker-up-and-running.pdf",
+    "source_file": "OReilly.Docker.Up.and.Running.2015.6.pdf",
     "category": "docker_networking",
     "question": "How do Docker's default bridge network mode and host network mode differ?",
     "ground_truth": "In default bridge mode, each container gets its own isolated network namespace and virtual Ethernet interface connected to the docker0 bridge with private IP addressing and NAT port mapping. In host mode (--net=host), the container shares the host's network namespace directly with no network isolation or port translation."
   },
   {
     "id": "docker_24",
-    "source_file": "docker-up-and-running.pdf",
+    "source_file": "OReilly.Docker.Up.and.Running.2015.6.pdf",
     "category": "docker_build",
     "question": "What is the behavioral difference between CMD and ENTRYPOINT in a Dockerfile?",
     "ground_truth": "ENTRYPOINT configures the fixed executable that always runs when the container starts, while CMD provides default arguments to that ENTRYPOINT (or a default command if no ENTRYPOINT is set) that can be easily overridden by passing arguments to docker run."
   },
   {
     "id": "incident_25",
-    "source_file": "atlassian-incident-postmortem-handbook.pdf",
+    "source_file": "Atlassian-incident-management-handbook-.pdf",
     "category": "incident_management",
     "question": "What are the three primary response roles during a major incident according to the Atlassian Incident Management Handbook?",
     "ground_truth": "The three core roles are the Incident Commander (IC), who coordinates overall response, priorities, and decisions without performing hands-on debugging; the Tech Lead, who directs technical investigation and mitigation; and the Communications Manager, who manages internal stakeholder updates and external customer status communications."
   },
   {
     "id": "incident_26",
-    "source_file": "atlassian-incident-postmortem-handbook.pdf",
+    "source_file": "Atlassian-incident-management-handbook-.pdf",
     "category": "incident_management",
     "question": "Why does Atlassian enforce a blameless culture during incident postmortems?",
     "ground_truth": "A blameless postmortem treats human error as a symptom rather than a root cause, focusing on underlying system, tooling, alert, and process gaps. Psychological safety encourages engineers to share accurate timelines and mistakes openly so the organization can fix systemic weaknesses instead of hiding failures."
   },
   {
     "id": "incident_27",
-    "source_file": "atlassian-incident-postmortem-handbook.pdf",
+    "source_file": "Atlassian-incident-management-handbook-.pdf",
     "category": "incident_management",
     "question": "What essential sections and follow-up mechanisms must an effective incident postmortem contain?",
     "ground_truth": "An effective postmortem includes an executive incident summary, severity and customer impact metrics, a chronological timeline of detection, escalation, mitigation, and resolution, root cause analysis (such as Five Whys), lessons learned (what went well and what went wrong), and concrete action items with assigned owners and due dates tracked to completion."
   },
   {
     "id": "incident_28",
-    "source_file": "atlassian-incident-postmortem-handbook.pdf",
+    "source_file": "Atlassian-incident-management-handbook-.pdf",
     "category": "incident_management",
     "question": "How is the Five Whys technique applied during an incident postmortem root cause analysis?",
     "ground_truth": "The Five Whys technique starts with the user-facing symptom and iteratively asks 'why' each causal event occurred—typically around five times—moving past surface triggers (like a bad deploy or manual command) to uncover deeper systemic, architectural, or process safeguards that failed to prevent or catch the issue."

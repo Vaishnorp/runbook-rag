@@ -1,3 +1,4 @@
+import os
 import pickle
 import re
 from pathlib import Path
@@ -23,9 +24,12 @@ class OllamaEmbeddingFunction(EmbeddingFunction[Documents]):
 	def __init__(
 		self,
 		model_name: str = "nomic-embed-text",
-		base_url: str = "http://localhost:11434/v1",
+		base_url: str | None = None,
 	) -> None:
-		self.client = OpenAI(api_key="ollama", base_url=base_url)
+		resolved_url = base_url or os.getenv(
+			"OLLAMA_BASE_URL", "http://localhost:11434/v1"
+		)
+		self.client = OpenAI(api_key="ollama", base_url=resolved_url)
 		self.model_name = model_name
 
 	def __call__(self, input: Documents) -> Embeddings:

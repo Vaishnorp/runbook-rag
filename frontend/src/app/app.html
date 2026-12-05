@@ -1,0 +1,128 @@
+<div class="workspace">
+  <!-- Left Pane: Chat & Document Controls -->
+  <section class="chat-pane">
+    <header class="topbar">
+      <div>
+        <h1>Runbook RAG Assistant</h1>
+        <span class="subtitle">
+          {{ documents().length }} docs · {{ totalChunks() }} indexed chunks
+        </span>
+      </div>
+
+      <label class="upload-btn" [class.disabled]="isUploading()">
+        {{ isUploading() ? 'Indexing...' : '+ Upload PDF / MD' }}
+        <input
+          type="file"
+          accept=".pdf,.md"
+          multiple
+          hidden
+          [disabled]="isUploading()"
+          (change)="onFileSelected($event)"
+        />
+      </label>
+    </header>
+
+    <div class="messages">
+      @if (messages().length === 0) {
+        <div class="empty-state">
+          <p>Ask a troubleshooting or architecture question across your runbooks.</p>
+          <p class="hint">Tip: Type <code>@</code> in the input box to scope search to one document.</p>
+        </div>
+      }
+
+      @for (msg of messages(); track msg.id) {
+        <article class="message" [class.user]="msg.role === 'user'">
+          <div class="meta">
+            <strong>{{ msg.role === 'user' ? 'You' : 'Assistant' }}</strong>
+            @if (msg.filterDoc) {
+              <span class="doc-pill">@{{ msg.filterDoc }}</span>
+            }
+          </div>
+
+          <div class="body">
+            @for (seg of parseSegments(msg.content); track $index) {
+              @if (seg.type === 'text') {
+                <span>{{ seg.value }}</span>
+              } @else {
+                <button
+                  type="button"
+                  class="cite-badge"
+                  [class.active]="
+                    activeMessageId() === msg.id && selectedCitationIndex() === seg.index
+                  "
+                  (click)="openCitation(msg, seg.index)"
+                >
+                  [{{ seg.index }}]
+                </button>
+              }
+            }
+            @if (msg.streaming) {
+              <span class="cursor">▍</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    <footer class="composer">
+      @if (filteredDocuments().length > 0) {
+        <div class="mention-menu">
+          @for (doc of filteredDocuments(); track doc.filename) {
+            <button type="button" (click)="selectMention(doc.filename)">
+              <span>@{{ doc.filename }}</span>
+              <small>{{ doc.chunk_count }} chunks</small>
+            </button>
+          }
+        </div>
+      }
+
+      @if (selectedDoc()) {
+        <div class="active-filter">
+          <span>Scoped to: <strong>@{{ selectedDoc() }}</strong></span>
+          <button type="button" (click)="clearDocFilter()">×</button>
+        </div>
+      }
+
+      <form class="input-row" (ngSubmit)="sendMessage()">
+        <input
+          type="text"
+          placeholder="Ask about pod crashes, FastAPI auth, or type @ to filter..."
+          [ngModel]="queryInput()"
+          (ngModelChange)="queryInput.set($event)"
+          name="query"
+          [disabled]="isStreaming()"
+        />
+        <button type="submit" [disabled]="isStreaming() || !queryInput().trim()">
+          {{ isStreaming() ? 'Streaming...' : 'Send' }}
+        </button>
+      </form>
+    </footer>
+  </section>
+
+  <!-- Right Pane: Citation Evidence Drawer -->
+  <aside class="evidence-pane">
+    <h2>Retrieved Evidence</h2>
+
+    @if (activeCitations().length === 0) {
+      <p class="empty-evidence">
+        Retrieved source passages and FlashRank relevance scores appear here when you ask a question.
+      </p>
+    }
+
+    @for (cite of activeCitations(); track cite.chunk_id) {
+      <div
+        class="evidence-card"
+        [class.highlighted]="selectedCitationIndex() === cite.index"
+        (click)="selectedCitationIndex.set(cite.index)"
+      >
+        <div class="evidence-header">
+          <span class="badge">[{{ cite.index }}]</span>
+          <span class="source" [title]="cite.source">{{ cite.source }}</span>
+          <span class="page">p.{{ cite.page }}</span>
+          <span class="score">score {{ cite.score }}</span>
+        </div>
+        <pre class="chunk-text">{{ cite.text }}</pre>
+      </div>
+    }
+  </aside>
+</div>

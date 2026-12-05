@@ -1,4 +1,5 @@
 import json
+import os
 from collections import Counter
 from collections.abc import AsyncGenerator
 from pathlib import Path
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field
 import ingest
 from retriever import DEFAULT_MIN_SCORE, HybridRetriever
 
-OLLAMA_BASE_URL = "http://localhost:11434/v1"
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
 CHAT_MODEL = "llama3.2"
 
 app = FastAPI(title="Engineering Runbook & Architecture RAG API")

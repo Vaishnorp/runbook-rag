@@ -11,6 +11,9 @@ from ragas.metrics.collections import ContextPrecision, Faithfulness
 
 from ingest import COLLECTION_NAME, OllamaEmbeddingFunction, STORAGE_DIR
 
+from retriever import HybridRetriever
+
+
 BASE_DIR = Path(__file__).resolve().parent
 DATASET_PATH = BASE_DIR / "eval_dataset.json"
 OLLAMA_BASE_URL = "http://localhost:11434/v1"
@@ -24,11 +27,21 @@ def generate_answer(client: OpenAI, question: str, contexts: list[str]) -> str:
 		model=CHAT_MODEL,
 		temperature=0.0,
 		messages=[
-			{
+			# {
+			# 	"role": "system",
+			# 	"content": (
+			# 		"Answer the question using ONLY the provided context. "
+			# 		"If the context lacks the answer, say 'Insufficient context.'"
+			# 	),
+			# },
+            {
 				"role": "system",
 				"content": (
-					"Answer the question using ONLY the provided context. "
-					"If the context lacks the answer, say 'Insufficient context.'"
+					"You are a technical documentation assistant. Answer using ONLY facts "
+					"explicitly stated in the Context below. Do NOT add outside knowledge, "
+					"commands, or examples not present in the Context. Keep answers concise "
+					"and strictly grounded. If the Context lacks the answer, reply only: "
+					"'Insufficient context.'"
 				),
 			},
 			{
@@ -60,14 +73,17 @@ async def evaluate_pipeline() -> None:
 	dataset_rows = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
 	print(f"Loaded {len(dataset_rows)} evaluation questions.", flush=True)
 
-	print("Opening ChromaDB collection...", flush=True)
-	chroma_client = chromadb.PersistentClient(path=str(STORAGE_DIR / "chroma"))
-	collection = chroma_client.get_collection(
-		name=COLLECTION_NAME,
-		embedding_function=OllamaEmbeddingFunction(),
-	)
+	# Legacy vector-only setup, kept here as a reference. HybridRetriever is used below.
+	# chroma_client = chromadb.PersistentClient(path=str(STORAGE_DIR / "chroma"))
+	# collection = chroma_client.get_collection(
+	# 	name=COLLECTION_NAME,
+	# 	embedding_function=OllamaEmbeddingFunction(),
+	# )
+
+	print("Initializing hybrid retriever...", flush=True)
+	retriever = HybridRetriever()
 	print("Validating indexed source files...", flush=True)
-	validate_sources(collection, dataset_rows)
+	validate_sources(retriever.collection, dataset_rows)
 
 	print("Initializing Ollama evaluators...", flush=True)
 	sync_llm = OpenAI(api_key="ollama", base_url=OLLAMA_BASE_URL)
@@ -99,12 +115,15 @@ async def evaluate_pipeline() -> None:
 		expected_source = row["source_file"]
 		category = row.get("category", "uncategorized")
 
-		# Baseline: naive vector-only search (top 4),  Finds the Top 4 Paragraphs (collection.query): For each question in eval_dataset.json, it runs a basic search in ChromaDB and grabs the 4 closest matching chunks of text.
 		print(f"[{idx}/{len(dataset_rows)}] {qid} | Retrieving contexts...", flush=True)
-		results = collection.query(query_texts=[question], n_results=4)
-		contexts = results["documents"][0]
-		metadatas = results["metadatas"][0]
-		sources = [str(m["source"]) for m in metadatas]
+		# Legacy vector-only retrieval, retained for comparison:
+		# results = collection.query(query_texts=[question], n_results=4)
+		# contexts = results["documents"][0]
+		# metadatas = results["metadatas"][0]
+		# sources = [str(m["source"]) for m in metadatas]
+		retrieved_chunks = retriever.retrieve(question, top_k=4, min_score=0.0)
+		contexts = [str(chunk["text"]) for chunk in retrieved_chunks]
+		sources = [str(chunk["source"]) for chunk in retrieved_chunks]
 
 		# Deterministic Hit Rate@4 and MRR
 		if expected_source in sources:
@@ -148,7 +167,7 @@ async def evaluate_pipeline() -> None:
 		)
 
 	total = len(dataset_rows)
-	print("\n=== BASELINE (VECTOR-ONLY) SUMMARY ===")
+	print("\n=== HYBRID RETRIEVAL SUMMARY ===")
 	print(f"Total Questions:   {total}")
 	print(f"Hit Rate@4:        {hits / total:.2%}")
 	print(f"MRR:               {sum(reciprocal_ranks) / total:.3f}")

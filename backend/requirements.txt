@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+chromadb
+pypdf
+langchain-text-splitters
+rank-bm25
+flashrank
+openai
+python-multipart
